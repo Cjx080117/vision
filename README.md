@@ -1,6 +1,14 @@
-# Vision：图像处理与相机标定
+# 图像处理与相机标定
 
-环境：Windows，Python 3.14，uv 虚拟环境；依赖 NumPy、opencv-python。使用 VS Code 或兼容编辑器打开本项目时，项目设置指定 `.venv/Scripts/python.exe`；如未自动选中，在编辑器的 Python 解释器选择器中选择该路径。安装 uv 的官方方法见 https://docs.astral.sh/uv/getting-started/installation/，安装后重新打开终端。
+用摄像头拍一张照片，练习 NumPy 数组操作、OpenCV 滤波和棋盘格相机标定。
+
+## 环境和运行
+
+- Windows，Python 3.14
+- 用 uv 创建虚拟环境，安装 NumPy 和 OpenCV
+- 编辑器中选择 `.venv/Scripts/python.exe` 作为 Python 解释器
+
+[uv 安装说明](https://docs.astral.sh/uv/getting-started/installation/)。安装后重新打开终端，在项目目录下运行：
 
 ```powershell
 uv venv --python 3.14
@@ -11,41 +19,53 @@ uv pip install -r requirements.txt
 ```
 
 ## 拍照
-运行拍照程序，在窗口按 S 保存、Q 退出。原图：
+
+运行 `capture.py` 后，按 S 保存照片，按 Q 退出。
 
 ![原图](data/photo.jpg)
 
-## 数组与通道操作
-原图 shape 为 `(480, 640, 3)`，dtype 为 `uint8`，高 480、宽 640、3 通道；坐标 `(u, v)=(320, 240)` 的 BGR 值为 `[228, 225, 220]`。裁剪范围 x=[160,480)、y=[120,360)，红色区域 x=[80,160)、y=[60,120)，左闭右开。彩色图形状为 `(480,640,3)`，灰度图为 `(480,640)`。OpenCV 彩色通道顺序为 **BGR**。
+## 数组和通道
 
-![裁剪](results/crop.jpg)
-![通道对比](results/channels.jpg)
+原图的 shape 是 `(480, 640, 3)`，dtype 是 `uint8`：高 480、宽 640，共 3 个通道。选取的像素坐标是 `(u, v) = (320, 240)`，对应的值是 `[228, 225, 220]`。OpenCV 读取的彩色图按 B、G、R 顺序存储；转为灰度后，shape 变成 `(480, 640)`。
+
+裁剪区域为 x=[160, 480)、y=[120, 360)，改成红色的区域为 x=[80, 160)、y=[60, 120)，坐标范围均为左闭右开。
+
+![裁剪结果](results/crop.jpg)
+![原图、局部改色、BGR 单通道和灰度对比](results/channels.jpg)
 
 ## 滤波
-固定随机种子 42，选取 5% 像素加入椒盐噪声，分别使用 3×3 和 9×9 中值滤波。9×9 的噪点去除更强，但边缘更模糊、细节和纹理损失更多。
+
+在灰度图中随机选取 5% 的像素加入椒盐噪声，随机种子为 42。下图分别是灰度图、含噪图、3×3 和 9×9 中值滤波结果。
 
 ![滤波对比](results/filter.jpg)
-![局部放大](results/filter_detail.jpg)
+![相同区域放大对比](results/filter_detail.jpg)
+
+从局部图可以看到，9×9 核去除噪点更明显，但边缘也更模糊，一些纹理细节被抹掉了。
 
 ## 相机标定
-OpenCV 官方 left 棋盘图片，内角点为 9 列 × 6 行；12/12 张检测成功，图片分辨率 640×480，RMS 重投影误差为 **0.421580 像素**。
+
+使用 [OpenCV 官方 left 棋盘图](https://github.com/opencv/opencv/tree/4.x/samples/data)，棋盘内角点为 9 列、6 行。12 张图片全部检测成功，图片分辨率为 640×480，相邻角点距离设为 1 个棋盘单位。
+
+RMS 重投影误差：**0.421580 像素**。
 
 内参矩阵：
+
+```text
+[[535.71305452,   0,          342.65909746],
+ [  0,          535.58698581, 235.66323868],
+ [  0,            0,            1          ]]
 ```
-[[535.71305452, 0, 342.65909746],
- [0, 535.58698581, 235.66323868],
- [0, 0, 1]]
-```
+
 畸变系数：`[-0.261223761, -0.0694230472, 0.00185760949, -0.000145069030, 0.284678523]`。
 
-fx、fy 是以像素为单位的水平和垂直焦距；cx、cy 是主点的像素坐标。这些参数属于棋盘数据集的相机，不适用于本机摄像头的准确校正。相邻角点距离设为 1 棋盘单位。
+其中 fx、fy 是水平和垂直方向上以像素表示的焦距，cx、cy 是主点坐标。参数对应的是数据集的相机，不能直接用来准确校正电脑摄像头。
 
-![角点1](results/corners_1.jpg)
-![角点2](results/corners_2.jpg)
-![角点3](results/corners_3.jpg)
+角点检测结果：
 
-左侧原图，右侧去畸变：
-![去畸变](results/undistort.jpg)
+![角点 1](results/corners_1.jpg)
+![角点 2](results/corners_2.jpg)
+![角点 3](results/corners_3.jpg)
 
-棋盘图片来源：[OpenCV samples/data](https://github.com/opencv/opencv/tree/4.x/samples/data)。
+去畸变对比，左边是原图，右边是处理后的图：
 
+![去畸变对比](results/undistort.jpg)
