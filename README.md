@@ -1,10 +1,10 @@
 # Vision：图像处理与相机标定
 
-环境：Windows，Python 3.14，uv 虚拟环境；依赖 NumPy、opencv-python。编辑器请选择 `.venv/Scripts/python.exe`。
+环境：Windows，Python 3.14，uv 虚拟环境；依赖 NumPy、opencv-python。使用 VS Code 或兼容编辑器打开本项目时，项目设置指定 `.venv/Scripts/python.exe`；如未自动选中，在编辑器的 Python 解释器选择器中选择该路径。安装 uv 的官方方法见 https://docs.astral.sh/uv/getting-started/installation/，安装后重新打开终端。
 
 ```powershell
 uv venv --python 3.14
-uv pip install numpy opencv-python
+uv pip install -r requirements.txt
 .\.venv\Scripts\python.exe src/capture.py
 .\.venv\Scripts\python.exe src/process.py
 .\.venv\Scripts\python.exe src/calibrate.py
@@ -48,3 +48,4 @@ fx、fy 是以像素为单位的水平和垂直焦距；cx、cy 是主点的像�
 ![去畸变](results/undistort.jpg)
 
 棋盘图片来源：[OpenCV samples/data](https://github.com/opencv/opencv/tree/4.x/samples/data)。
+
